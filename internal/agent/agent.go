@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/anthropics/anthropic-sdk-go"
+	"github.com/narkaTee/go-ai-agent/internal/agent/conversation_logger"
 	"github.com/narkaTee/go-ai-agent/internal/api"
 	"github.com/narkaTee/go-ai-agent/internal/tools"
 	"github.com/narkaTee/go-ai-agent/internal/tools/file"
@@ -18,12 +19,13 @@ import (
 
 // Agent represents the AI coding agent
 type Agent struct {
-	client       *api.Client
-	tools        *tools.Registry
-	conversation []anthropic.MessageParam
-	config       *Config
-	logger       *log.Logger
-	logFile      *os.File
+	client             *api.Client
+	tools              *tools.Registry
+	conversation       []anthropic.MessageParam
+	config             *Config
+	logger             *log.Logger
+	logFile            *os.File
+	conversationLogger *conversation_logger.Logger
 }
 
 // NewAgent creates a new agent with the given configuration
@@ -50,22 +52,38 @@ func NewAgent(config *Config) (*Agent, error) {
 	// Create logger
 	logger := log.New(logFile, "", 0) // No prefix, we'll format ourselves
 
+	// Create conversation logger
+	convLogger, err := conversation_logger.NewLogger(config.WorkingDir)
+	if err != nil {
+		logFile.Close()
+		return nil, fmt.Errorf("failed to create conversation logger: %w", err)
+	}
+
 	return &Agent{
-		client:       client,
-		tools:        registry,
-		conversation: []anthropic.MessageParam{},
-		config:       config,
-		logger:       logger,
-		logFile:      logFile,
+		client:             client,
+		tools:              registry,
+		conversation:       []anthropic.MessageParam{},
+		config:             config,
+		logger:             logger,
+		logFile:            logFile,
+		conversationLogger: convLogger,
 	}, nil
 }
 
 // Close closes the agent and its resources
 func (a *Agent) Close() error {
-	if a.logFile != nil {
-		return a.logFile.Close()
+	var err error
+	if a.conversationLogger != nil {
+		if closeErr := a.conversationLogger.Close(); closeErr != nil {
+			err = closeErr
+		}
 	}
-	return nil
+	if a.logFile != nil {
+		if closeErr := a.logFile.Close(); closeErr != nil && err == nil {
+			err = closeErr
+		}
+	}
+	return err
 }
 
 // ProcessMessage processes a user message and handles the conversation loop
@@ -77,6 +95,9 @@ func (a *Agent) ProcessMessage(ctx context.Context, userInput string) error {
 
 	// Add user message to conversation
 	a.conversation = append(a.conversation, CreateUserMessage(userInput))
+
+	// Point 1: Log outgoing user message to conversation log
+	a.conversationLogger.LogOutgoingUserMessage(userInput)
 
 	// Loop until we get a final response (no more tool calls)
 	for {
@@ -97,6 +118,9 @@ func (a *Agent) ProcessMessage(ctx context.Context, userInput string) error {
 		if err != nil {
 			return fmt.Errorf("API call failed: %w", err)
 		}
+
+		// Point 2: Log incoming API response to conversation log
+		a.conversationLogger.LogIncomingAPIResponse(response)
 
 		// Log API response
 		a.logger.Printf("\n[%s] API RESPONSE\n", time.Now().Format("2006-01-02 15:04:05"))
@@ -190,6 +214,11 @@ func (a *Agent) ProcessMessage(ctx context.Context, userInput string) error {
 		// If no tool use (or end_turn), we're done
 		if !hasToolUse || stopReason == "end_turn" {
 			break
+		}
+
+		// Point 3: Log outgoing tool results to conversation log
+		if len(toolResults) > 0 {
+			a.conversationLogger.LogOutgoingToolResults(toolResults)
 		}
 
 		// Add tool results as user message and loop again
