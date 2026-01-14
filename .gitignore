@@ -1,0 +1,5 @@
+.envrc
+agent
+agent.log
+conversation.log
+!internal/agent
