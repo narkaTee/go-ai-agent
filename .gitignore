@@ -5,3 +5,5 @@ conversation.log
 !internal/agent
 
 specs/*-implementation-plan.md
+
+PROMPT.md
