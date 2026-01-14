@@ -7,21 +7,32 @@ This directory contains specifications for future enhancements to the Go AI Agen
 | Component | Spec File | Code Location | Description |
 |------|-----------|---------------|-------------|
 | Base Agent & CLI | [base-agent-cli.md](base-agent-cli.md) | `cmd/root.go`, `internal/agent/agent.go` | Core agent with Cobra CLI, conversation loop, and tool calling |
-| File Tools | [file-tools.md](file-tools.md) | `internal/tools/file_*.go` | Three file operation tools (read, write, list) with security validation |
+| File Tools | [tools-file-tools.md](tools-file-tools.md) | `internal/tools/file_*.go` | Tool registry mechanism and file operation tools (read, write, list) with security validation |
 
-## How to Use These Specs
+## Purpose of These Specs
 
-Each spec file follows this structure:
-- **Overview** - What the feature does
-- **Usage** - How the Feature is used
-- **Testing** - How to verify the feature works
+Feature specs are **interface documents for human engineers to guide AI agents** during implementation. They provide clear descriptions, architectural constraints, critical guardrails, and success criteria - NOT exhaustive implementation documentation.
+
+## Documentation Guidelines
+
+When working with features:
+
+- **Writing a new feature spec?** → Read [how-to-write-specs.md](how-to-write-specs.md)
+- **Planning feature implementation?** → Read [how-to-write-implementation-plans.md](how-to-write-implementation-plans.md)
+
+## Quick Reference
+
+| Document Type | Purpose | When to Create | Length |
+|--------------|---------|----------------|--------|
+| **Feature Spec** | Define WHAT and WHY | Before implementation starts | 1-2 pages |
+| **Implementation Plan** | Define HOW and WHEN | At start of implementation | As needed |
 
 ## Contributing
 
-When adding a new feature spec:
-1. Create a new `.md` file in this directory
-2. Follow the structure of existing specs
-3. Add an entry to this README
+When adding a new feature:
+1. Create a spec using the guidelines in [how-to-write-specs.md](how-to-write-specs.md)
+2. Add an entry to the Components table below
+3. Create an implementation plan if needed (see [how-to-write-implementation-plans.md](how-to-write-implementation-plans.md))
 
 ## Ideas Without specs
 

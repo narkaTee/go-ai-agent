@@ -3,3 +3,5 @@ agent
 agent.log
 conversation.log
 !internal/agent
+
+specs/*-implementation-plan.md
