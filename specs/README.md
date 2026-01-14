@@ -7,7 +7,8 @@ This directory contains specifications for future enhancements to the Go AI Agen
 | Component | Spec File | Code Location | Description |
 |------|-----------|---------------|-------------|
 | Base Agent & CLI | [base-agent-cli.md](base-agent-cli.md) | `cmd/root.go`, `internal/agent/agent.go` | Core agent with Cobra CLI, conversation loop, and tool calling |
-| File Tools | [tools-file-tools.md](tools-file-tools.md) | `internal/tools/file_*.go` | Tool registry mechanism and file operation tools (read, write, list) with security validation |
+| Tool Registry | [tool-registry.md](tool-registry.md) | `internal/tools/types.go`, `internal/tools/registry.go` | Tool registration, management, and execution routing mechanism |
+| File Tools | [file-tools.md](file-tools.md) | `internal/tools/file_*.go` | Three file operation tools (read, write, list) with security validation |
 
 ## Purpose of These Specs
 

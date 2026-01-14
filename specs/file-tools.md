@@ -24,11 +24,6 @@ fullPath = filepath.Clean(fullPath)
 
 ### Architectural Decisions
 
-**Tool Interface Pattern**
-- All tools implement `Tool` interface with: `Name()`, `Description()`, `InputSchema()`, `Execute()`
-- Enables extensibility - new tools added by implementing the interface
-- Registry pattern centralizes tool management and converts to Anthropic's `ToolParam` format
-
 **Working Directory Scope**
 - Working directory set once at tool construction (not per-call)
 - All paths are relative to this directory
@@ -37,6 +32,10 @@ fullPath = filepath.Clean(fullPath)
 **File Permissions**
 - New files: 0644 (rw-r--r--)
 - New directories: 0755 (rwxr-xr-x)
+
+**Tool Interface**
+- Each tool implements the `Tool` interface (see [tool-registry.md](tool-registry.md))
+- Tools are stateless - no internal state between calls
 
 ## Usage
 
