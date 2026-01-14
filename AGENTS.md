@@ -14,10 +14,6 @@ User Input → CLI (Cobra) → Agent Core → API Client → Claude API
                             Tool Execution
 ```
 
-## Features
-
-See [specs/README.md](./specs/README.md) for an overview exsting features
-
 ## Contributing
 
 When contributing:
