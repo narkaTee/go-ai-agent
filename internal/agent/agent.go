@@ -12,6 +12,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go"
 	"github.com/narkaTee/go-ai-agent/internal/api"
 	"github.com/narkaTee/go-ai-agent/internal/tools"
+	"github.com/narkaTee/go-ai-agent/internal/tools/file"
 	"github.com/narkaTee/go-ai-agent/internal/ui"
 )
 
@@ -35,9 +36,9 @@ func NewAgent(config *Config) (*Agent, error) {
 
 	// Create tool registry and register file tools
 	registry := tools.NewRegistry()
-	registry.Register(tools.NewReadFileTool(config.WorkingDir))
-	registry.Register(tools.NewWriteFileTool(config.WorkingDir))
-	registry.Register(tools.NewListFilesTool(config.WorkingDir))
+	registry.Register(file.NewReadFileTool(config.WorkingDir))
+	registry.Register(file.NewWriteFileTool(config.WorkingDir))
+	registry.Register(file.NewListFilesTool(config.WorkingDir))
 
 	// Open log file
 	logPath := config.WorkingDir + "/agent.log"

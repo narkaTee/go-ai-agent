@@ -12,6 +12,8 @@ The tool registry provides a centralized mechanism for managing, registering, an
 
 [Interface code](../internal/tools/types.go)
 
+Instead of referencing this document other specs **MUST** just reference the interface code file directly.
+
 ### Architectural Decisions
 
 **Registry is a Simple Map**

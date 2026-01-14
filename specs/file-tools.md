@@ -24,6 +24,9 @@ fullPath = filepath.Clean(fullPath)
 
 ### Architectural Decisions
 
+**Location**
+- All file tools are contained in: `internal/tools/file/`
+
 **Working Directory Scope**
 - Working directory set once at tool construction (not per-call)
 - All paths are relative to this directory
@@ -34,7 +37,7 @@ fullPath = filepath.Clean(fullPath)
 - New directories: 0755 (rwxr-xr-x)
 
 **Tool Interface**
-- Each tool implements the `Tool` interface (see [tool-registry.md](tool-registry.md))
+- Each tool implements the `Tool` interface: `internal/tools/types.go`
 - Tools are stateless - no internal state between calls
 
 ## Usage
